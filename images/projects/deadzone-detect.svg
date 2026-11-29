@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Touchscreen Deadzone Filter terminal detection output">
+  <rect width="800" height="450" fill="#090d16"/>
+  <!-- Terminal window -->
+  <rect x="40" y="34" width="720" height="382" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <rect x="40" y="34" width="720" height="40" rx="12" fill="#1e293b"/>
+  <rect x="40" y="62" width="720" height="12" fill="#1e293b"/>
+  <circle cx="68" cy="54" r="6" fill="#ef4444"/>
+  <circle cx="88" cy="54" r="6" fill="#f59e0b"/>
+  <circle cx="108" cy="54" r="6" fill="#22c55e"/>
+  <text x="140" y="59" fill="#94a3b8" font-family="monospace" font-size="14">kahrd@linux:~/touchscreen-deadzone-filter</text>
+
+  <text x="66" y="112" fill="#22c55e" font-family="monospace" font-size="16">$ sudo python3 touch_deadzone_filter.py --detect</text>
+  <text x="66" y="144" fill="#94a3b8" font-family="monospace" font-size="15">[+] Grabbed /dev/input/event7 (ELAN Touchscreen)</text>
+  <text x="66" y="172" fill="#94a3b8" font-family="monospace" font-size="15">[+] Monitoring ghost touches... Press Ctrl+C to cluster</text>
+  <text x="66" y="210" fill="#38bdf8" font-family="monospace" font-size="15">Detected 2 noisy coordinate clusters:</text>
+  <text x="82" y="242" fill="#f8fafc" font-family="monospace" font-size="15">Cluster #1: center=(106, 1869)  radius=35  (142 hits)</text>
+  <text x="82" y="270" fill="#f8fafc" font-family="monospace" font-size="15">Cluster #2: pct=(3.1%, 99.8%)   radius=1.5% (64 hits)</text>
+  <text x="66" y="312" fill="#facc15" font-family="monospace" font-size="15">Suggested flags:</text>
+  <text x="82" y="340" fill="#4ade80" font-family="monospace" font-size="15">--point-radius 106 1869 35 --install-service</text>
+  <text x="66" y="382" fill="#94a3b8" font-family="monospace" font-size="14">[✓] Saved to /etc/touchscreen-deadzone.json &amp; restarted systemd unit</text>
+</svg>

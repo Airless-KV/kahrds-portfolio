@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Touchscreen Deadzone Filter evdev uinput architecture">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg1)"/>
+  <g stroke="#1e293b" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="90" x2="800" y2="90"/><line x1="0" y1="180" x2="800" y2="180"/>
+    <line x1="0" y1="270" x2="800" y2="270"/><line x1="0" y1="360" x2="800" y2="360"/>
+    <line x1="160" y1="0" x2="160" y2="450"/><line x1="320" y1="0" x2="320" y2="450"/>
+    <line x1="480" y1="0" x2="480" y2="450"/><line x1="640" y1="0" x2="640" y2="450"/>
+  </g>
+  <text x="44" y="54" fill="#94a3b8" font-family="monospace" font-size="16" letter-spacing="2">LINUX KERNEL LAYER // WAYLAND &amp; X11</text>
+  <text x="44" y="92" fill="#f8fafc" font-family="sans-serif" font-weight="700" font-size="30">Touchscreen Deadzone Filter</text>
+  <rect x="44" y="106" width="210" height="4" rx="2" fill="url(#accent1)"/>
+
+  <!-- Node 1: Physical Hardware -->
+  <rect x="44" y="160" width="205" height="165" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <text x="64" y="192" fill="#38bdf8" font-family="monospace" font-size="14" font-weight="bold">RAW HARDWARE</text>
+  <text x="64" y="218" fill="#f1f5f9" font-family="monospace" font-size="16">/dev/input/event*</text>
+  <text x="64" y="248" fill="#94a3b8" font-family="sans-serif" font-size="13">Exclusive EVIOCGRAB</text>
+  <circle cx="96" cy="288" r="14" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="2"/>
+  <circle cx="96" cy="288" r="4" fill="#ef4444"/>
+  <text x="118" y="293" fill="#fca5a5" font-family="monospace" font-size="13">Ghost Touch</text>
+
+  <!-- Arrow 1 -->
+  <path d="M254 242 L292 242" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="292,235 306,242 292,249" fill="#38bdf8"/>
+
+  <!-- Node 2: Filter Engine -->
+  <rect x="310" y="145" width="210" height="195" rx="12" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+  <text x="330" y="178" fill="#22c55e" font-family="monospace" font-size="14" font-weight="bold">EVDEV FILTER</text>
+  <text x="330" y="204" fill="#f8fafc" font-family="monospace" font-size="14">MT Protocol B</text>
+  <rect x="330" y="220" width="170" height="28" rx="6" fill="#1e293b"/>
+  <text x="342" y="239" fill="#fca5a5" font-family="monospace" font-size="12">DROP origin in zone</text>
+  <rect x="330" y="256" width="170" height="28" rx="6" fill="#1e293b"/>
+  <text x="342" y="275" fill="#86efac" font-family="monospace" font-size="12">PASS swipe-through</text>
+  <text x="330" y="318" fill="#94a3b8" font-family="monospace" font-size="12">Circles · Rects · Edges</text>
+
+  <!-- Arrow 2 -->
+  <path d="M525 242 L563 242" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="563,235 577,242 563,249" fill="#22c55e"/>
+
+  <!-- Node 3: Virtual Device -->
+  <rect x="581" y="160" width="175" height="165" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <text x="601" y="192" fill="#a78bfa" font-family="monospace" font-size="14" font-weight="bold">UINPUT DEVICE</text>
+  <text x="601" y="218" fill="#f1f5f9" font-family="monospace" font-size="15">Clean Input</text>
+  <text x="601" y="248" fill="#94a3b8" font-family="sans-serif" font-size="13">Hyprland · Sway</text>
+  <text x="601" y="268" fill="#94a3b8" font-family="sans-serif" font-size="13">GNOME · KDE · Xorg</text>
+  <rect x="601" y="284" width="132" height="24" rx="6" fill="rgba(34,197,94,0.16)" stroke="#22c55e"/>
+  <text x="615" y="300" fill="#4ade80" font-family="monospace" font-size="12">0 Ghost Clicks</text>
+
+  <text x="44" y="405" fill="#64748b" font-family="monospace" font-size="14">Python 3 · python-evdev · systemd · MIT License</text>
+</svg>
