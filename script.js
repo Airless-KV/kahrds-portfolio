@@ -6,6 +6,18 @@ const modeBtn = document.getElementById('mode-toggle');
 const menuBtn = document.getElementById('menu-toggle');
 const navLinksList = document.getElementById('nav-links');
 const navLinks = document.querySelectorAll('.nav-link');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function prefersReducedMotion() {
+    return reducedMotionQuery.matches;
+}
+
+function scrollToSection(sectionId) {
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
 
 // =========================================
 // 1. THEME & LAYOUT PERSISTENCE
@@ -27,12 +39,26 @@ function updateToggleLabels() {
     const isTerminal = body.classList.contains('terminal-mode');
     const isAltColor = body.classList.contains('dark-mode') || body.classList.contains('amber-mode');
 
-    modeBtn.textContent = isTerminal ? '🖥️ NORMAL' : '🖥️ TERMINAL';
+    if (modeBtn) {
+        modeBtn.textContent = isTerminal ? '🖥️ NORMAL' : '🖥️ TERMINAL';
+        modeBtn.setAttribute('aria-pressed', String(isTerminal));
+    }
 
-    if (isTerminal) {
-        colorBtn.textContent = isAltColor ? '🟧 AMBER' : '🟩 GREEN';
-    } else {
-        colorBtn.textContent = isAltColor ? '🌙 DARK' : '☀️ LIGHT';
+    if (colorBtn) {
+        if (isTerminal) {
+            colorBtn.textContent = isAltColor ? '🟧 AMBER' : '🟩 GREEN';
+        } else {
+            colorBtn.textContent = isAltColor ? '🌙 DARK' : '☀️ LIGHT';
+        }
+        colorBtn.setAttribute('aria-pressed', String(isAltColor));
+    }
+
+    if (themeColorMeta) {
+        if (isTerminal) {
+            themeColorMeta.setAttribute('content', isAltColor ? '#0d0903' : '#070b07');
+        } else {
+            themeColorMeta.setAttribute('content', isAltColor ? '#0b1120' : '#2563eb');
+        }
     }
 }
 
@@ -67,16 +93,35 @@ applySavedPreferences();
 // 2. MOBILE NAVIGATION & ACTIVE SECTION
 // =========================================
 if (menuBtn && navLinksList) {
+    const closeMobileMenu = () => {
+        navLinksList.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+    };
+
     menuBtn.addEventListener('click', () => {
         const isOpen = navLinksList.classList.toggle('open');
         menuBtn.setAttribute('aria-expanded', String(isOpen));
     });
 
     navLinks.forEach((link) => {
-        link.addEventListener('click', () => {
-            navLinksList.classList.remove('open');
-            menuBtn.setAttribute('aria-expanded', 'false');
-        });
+        link.addEventListener('click', closeMobileMenu);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navLinksList.classList.contains('open')) {
+            closeMobileMenu();
+            menuBtn.focus();
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (
+            navLinksList.classList.contains('open') &&
+            !navLinksList.contains(e.target) &&
+            !menuBtn.contains(e.target)
+        ) {
+            closeMobileMenu();
+        }
     });
 }
 
@@ -122,6 +167,21 @@ forkButtons.forEach((btn) => {
     btn.addEventListener('click', () => showTrack(btn.dataset.track));
 });
 
+const ageEl = document.getElementById('dynamic-age');
+if (ageEl && ageEl.dataset.dob) {
+    const parts = ageEl.dataset.dob.split('-').map(Number);
+    if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+        const [birthYear, birthMonth, birthDay] = parts;
+        const now = new Date();
+        let age = now.getFullYear() - birthYear;
+        const beforeBirthday =
+            now.getMonth() + 1 < birthMonth ||
+            (now.getMonth() + 1 === birthMonth && now.getDate() < birthDay);
+        if (beforeBirthday) age -= 1;
+        ageEl.textContent = String(age);
+    }
+}
+
 // =========================================
 // 4. PROJECT CATEGORY FILTERS
 // =========================================
@@ -130,13 +190,17 @@ const projectCards = document.querySelectorAll('.project-card[data-category]');
 
 function filterProjects(category) {
     filterButtons.forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.filter === category);
+        const active = btn.dataset.filter === category;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
     });
 
     projectCards.forEach((card) => {
         const matches = category === 'all' || card.dataset.category === category;
         card.classList.toggle('is-hidden', !matches);
     });
+
+    document.dispatchEvent(new CustomEvent('portfolio:filters-updated'));
 }
 
 filterButtons.forEach((btn) => {
@@ -144,8 +208,90 @@ filterButtons.forEach((btn) => {
 });
 
 // =========================================
-// 5. PROJECT IMAGE CAROUSELS
+// 5. PROJECT IMAGE CAROUSELS & LIGHTBOX
 // =========================================
+const lightbox = document.getElementById('img-lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const lightboxCounter = document.getElementById('lightbox-counter');
+const lightboxPrev = lightbox?.querySelector('.lightbox-nav.prev');
+const lightboxNext = lightbox?.querySelector('.lightbox-nav.next');
+const lightboxCloseEls = lightbox?.querySelectorAll('[data-lightbox-close]');
+
+let lightboxSlides = [];
+let lightboxProject = '';
+let lightboxIndex = 0;
+let lastFocusedBeforeLightbox = null;
+
+function renderLightbox() {
+    if (!lightboxImg || lightboxSlides.length === 0) return;
+    lightboxIndex = (lightboxIndex + lightboxSlides.length) % lightboxSlides.length;
+    const currentSlide = lightboxSlides[lightboxIndex];
+    lightboxImg.src = currentSlide.src;
+    lightboxImg.alt = currentSlide.alt;
+    if (lightboxCaption) {
+        lightboxCaption.textContent = lightboxProject
+            ? `${lightboxProject} — ${currentSlide.alt}`
+            : currentSlide.alt;
+    }
+    if (lightboxCounter) {
+        lightboxCounter.textContent = `${lightboxIndex + 1} / ${lightboxSlides.length}`;
+    }
+    const singleSlide = lightboxSlides.length <= 1;
+    if (lightboxPrev) lightboxPrev.hidden = singleSlide;
+    if (lightboxNext) lightboxNext.hidden = singleSlide;
+}
+
+function openLightbox(slides, startIndex, projectName) {
+    if (!lightbox || slides.length === 0) return;
+    lastFocusedBeforeLightbox = document.activeElement;
+    lightboxSlides = slides;
+    lightboxProject = projectName || '';
+    lightboxIndex = startIndex;
+    renderLightbox();
+    lightbox.removeAttribute('hidden');
+    body.style.overflow = 'hidden';
+    lightbox.querySelector('.lightbox-close')?.focus();
+}
+
+function closeLightbox() {
+    if (!lightbox || lightbox.hasAttribute('hidden')) return;
+    lightbox.setAttribute('hidden', '');
+    body.style.overflow = '';
+    if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === 'function') {
+        lastFocusedBeforeLightbox.focus();
+    }
+}
+
+if (lightbox) {
+    lightboxPrev?.addEventListener('click', () => {
+        lightboxIndex -= 1;
+        renderLightbox();
+    });
+
+    lightboxNext?.addEventListener('click', () => {
+        lightboxIndex += 1;
+        renderLightbox();
+    });
+
+    lightboxCloseEls?.forEach((el) => {
+        el.addEventListener('click', closeLightbox);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (lightbox.hasAttribute('hidden')) return;
+        if (e.key === 'Escape') {
+            closeLightbox();
+        } else if (e.key === 'ArrowLeft') {
+            lightboxIndex -= 1;
+            renderLightbox();
+        } else if (e.key === 'ArrowRight') {
+            lightboxIndex += 1;
+            renderLightbox();
+        }
+    });
+}
+
 function initSliders() {
     const sliders = document.querySelectorAll('.img-slider');
 
@@ -155,6 +301,7 @@ function initSliders() {
         const nextBtn = slider.querySelector('.slider-btn.next');
         const counter = slider.querySelector('.slide-counter');
         const intervalMs = Number(slider.dataset.interval) || 4000;
+        const parentCard = slider.closest('.project-card');
 
         if (slides.length === 0) return;
 
@@ -171,8 +318,17 @@ function initSliders() {
             }
         }
 
+        function canAutoAdvance() {
+            return (
+                slides.length > 1 &&
+                !prefersReducedMotion() &&
+                !document.hidden &&
+                !(parentCard && parentCard.classList.contains('is-hidden'))
+            );
+        }
+
         function startTimer() {
-            if (slides.length <= 1 || timerId !== null) return;
+            if (!canAutoAdvance() || timerId !== null) return;
             timerId = window.setInterval(() => renderSlide(currentIndex + 1), intervalMs);
         }
 
@@ -186,6 +342,7 @@ function initSliders() {
         if (prevBtn) {
             prevBtn.addEventListener('click', (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 stopTimer();
                 renderSlide(currentIndex - 1);
             });
@@ -194,15 +351,46 @@ function initSliders() {
         if (nextBtn) {
             nextBtn.addEventListener('click', (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 stopTimer();
                 renderSlide(currentIndex + 1);
             });
         }
 
+        slider.addEventListener('click', (e) => {
+            if (e.target.closest('.slider-btn')) return;
+            stopTimer();
+            openLightbox(slides, currentIndex, slider.dataset.project);
+        });
+
         slider.addEventListener('mouseenter', stopTimer);
         slider.addEventListener('mouseleave', startTimer);
         slider.addEventListener('focusin', stopTimer);
         slider.addEventListener('focusout', startTimer);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        document.addEventListener('portfolio:filters-updated', () => {
+            if (parentCard && parentCard.classList.contains('is-hidden')) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        reducedMotionQuery.addEventListener?.('change', () => {
+            if (prefersReducedMotion()) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        });
 
         renderSlide(0);
         startTimer();
@@ -223,6 +411,29 @@ const shellChips = document.querySelectorAll('.shell-chip[data-cmd]');
 const cmdHistory = [];
 let historyCursor = -1;
 
+const SHELL_COMMANDS = [
+    'help',
+    'whoami',
+    'neofetch',
+    'skills',
+    'projects',
+    'pro',
+    'leisure',
+    'theme',
+    'goto',
+    'open',
+    'email',
+    'clear'
+];
+
+const PROJECT_REPOS = {
+    openchamber: 'https://github.com/Airless-KV/OpenChamber',
+    polysnake: 'https://github.com/Airless-KV/PolySnake',
+    deadzone: 'https://github.com/Airless-KV/touchscreen-deadzone-filter',
+    lagim: 'https://github.com/James-Ant/Group3-FINALS',
+    portfolio: 'https://github.com/Airless-KV/kahrds-portfolio'
+};
+
 function appendShellLine(text, className = '') {
     if (!shellOutput) return;
     const line = document.createElement('div');
@@ -230,6 +441,15 @@ function appendShellLine(text, className = '') {
     line.textContent = text;
     shellOutput.appendChild(line);
     shellOutput.scrollTop = shellOutput.scrollHeight;
+}
+
+async function copyEmailToClipboard() {
+    try {
+        await navigator.clipboard.writeText(TARGET_EMAIL);
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 function runShellCommand(rawCommand) {
@@ -246,7 +466,7 @@ function runShellCommand(rawCommand) {
 
     switch (cmd) {
         case 'help':
-            appendShellLine('Commands: whoami | neofetch | skills | projects | pro | leisure | theme <light|dark|green|amber> | goto <home|about|projects|contact> | clear');
+            appendShellLine('Commands: whoami | neofetch | skills | projects | pro | leisure | theme <light|dark|green|amber> | goto <home|about|projects|contact> | open <project> | email | clear');
             break;
         case 'whoami':
             appendShellLine('Sebastian Kahrd D. Viriña (Airless-KV) — 2nd-year BSCS @ LSPU-SPCC, Liliw, Laguna');
@@ -260,14 +480,16 @@ function runShellCommand(rawCommand) {
             break;
         case 'projects':
             appendShellLine('Featured: OpenChamber (Godot/C#) · PolySnake (Unity 6) · touchscreen-deadzone-filter (Linux) · Lagim · Portfolio');
-            document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+            scrollToSection('projects');
             break;
         case 'pro':
             showTrack('academic');
+            scrollToSection('about');
             appendShellLine('Switched About section to [ PROFESSIONAL_MODE ].');
             break;
         case 'leisure':
             showTrack('leisure');
+            scrollToSection('about');
             appendShellLine('Switched About section to [ LEISURE_MODE ].');
             break;
         case 'theme':
@@ -293,11 +515,28 @@ function runShellCommand(rawCommand) {
             break;
         case 'goto':
             if (['home', 'about', 'projects', 'contact'].includes(arg)) {
-                document.getElementById(arg)?.scrollIntoView({ behavior: 'smooth' });
+                scrollToSection(arg);
                 appendShellLine(`Navigated to #${arg}.`);
             } else {
                 appendShellLine('Usage: goto <home|about|projects|contact>', 'shell-line-err');
             }
+            break;
+        case 'open':
+            if (PROJECT_REPOS[arg]) {
+                window.open(PROJECT_REPOS[arg], '_blank', 'noopener,noreferrer');
+                appendShellLine(`Opening ${PROJECT_REPOS[arg]}...`);
+            } else {
+                appendShellLine(`Usage: open <${Object.keys(PROJECT_REPOS).join('|')}>`, 'shell-line-err');
+            }
+            break;
+        case 'email':
+            copyEmailToClipboard().then((copied) => {
+                appendShellLine(
+                    copied
+                        ? `Copied ${TARGET_EMAIL} to clipboard.`
+                        : `Email: ${TARGET_EMAIL}`
+                );
+            });
             break;
         case 'clear':
             if (shellOutput) shellOutput.innerHTML = '';
@@ -329,7 +568,17 @@ if (shellForm && shellInput) {
     });
 
     shellInput.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowUp' && cmdHistory.length > 0) {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const current = shellInput.value.trim().toLowerCase();
+            if (!current || current.includes(' ')) return;
+            const matches = SHELL_COMMANDS.filter((c) => c.startsWith(current));
+            if (matches.length === 1) {
+                shellInput.value = `${matches[0]} `;
+            } else if (matches.length > 1) {
+                appendShellLine(`Matches: ${matches.join(' | ')}`);
+            }
+        } else if (e.key === 'ArrowUp' && cmdHistory.length > 0) {
             e.preventDefault();
             historyCursor = Math.min(historyCursor + 1, cmdHistory.length - 1);
             shellInput.value = cmdHistory[historyCursor];
@@ -355,12 +604,8 @@ const TARGET_EMAIL = 'sebastiankahrdvirina@gmail.com';
 
 if (copyEmailBtn) {
     copyEmailBtn.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(TARGET_EMAIL);
-            copyEmailBtn.textContent = 'Copied!';
-        } catch {
-            copyEmailBtn.textContent = TARGET_EMAIL;
-        }
+        const copied = await copyEmailToClipboard();
+        copyEmailBtn.textContent = copied ? 'Copied!' : TARGET_EMAIL;
         window.setTimeout(() => {
             copyEmailBtn.textContent = 'Copy Email';
         }, 2000);
@@ -379,7 +624,7 @@ if (contactForm) {
         const emailBody = `Name: ${name}\r\nEmail: ${email}\r\n-------------------------\r\n${message}`;
 
         if (formStatus) {
-            formStatus.textContent = `Opening your mail client for ${TARGET_EMAIL}...`;
+            formStatus.textContent = `Opening your mail client for ${TARGET_EMAIL}... (If nothing opens, use Copy Email above.)`;
         }
 
         window.location.href = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;

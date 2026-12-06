@@ -856,6 +856,7 @@ body:not(.terminal-mode) .skill-tag:hover {
     overflow: hidden;
     background: #090d16;
     border-bottom: 1px solid var(--border-color);
+    cursor: zoom-in;
 }
 
 .slide-img {
@@ -927,27 +928,57 @@ body:not(.terminal-mode) .skill-tag:hover {
 .coming-soon-media {
     position: relative;
     height: 205px;
-    padding: 0.5rem;
-    background: #0f172a;
+    padding: 0.75rem;
+    background: radial-gradient(circle at center, rgba(37, 99, 235, 0.16), #090d16 75%);
     border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    isolation: isolate;
-    contain: layout paint;
 }
 
-.coming-soon-media .tenor-gif-embed {
-    max-width: 180px;
-    max-height: 186px;
+.prototype-radar {
+    position: relative;
     width: 100%;
-    margin: 0 auto;
-    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
 }
 
-.coming-soon-media iframe {
-    max-height: 186px !important;
+.radar-ring {
+    position: absolute;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    border: 1px dashed rgba(96, 165, 250, 0.45);
+    box-shadow: 0 0 24px rgba(37, 99, 235, 0.2);
+}
+
+.radar-sweep {
+    position: absolute;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(96, 165, 250, 0.35), transparent 40%);
+    animation: radarSpin 4s linear infinite;
+}
+
+.prototype-code {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.55rem 0.9rem;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    border-radius: 8px;
+    color: #93c5fd;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
 }
 
 .project-info {
@@ -1306,6 +1337,36 @@ body.terminal-mode .shell-line-cmd {
     color: var(--primary-color);
 }
 
+body.terminal-mode .shell-output code {
+    background: var(--surface-muted);
+    color: var(--primary-color);
+    border-color: var(--border-color);
+}
+
+body.terminal-mode .coming-soon-media {
+    background: var(--bg-color);
+}
+
+body.terminal-mode .radar-ring {
+    border-color: var(--primary-color);
+    box-shadow: var(--glow);
+}
+
+body.terminal-mode .radar-sweep {
+    background: conic-gradient(from 0deg, rgba(0, 255, 65, 0.28), transparent 40%);
+}
+
+body.terminal-mode.amber-mode .radar-sweep {
+    background: conic-gradient(from 0deg, rgba(255, 176, 0, 0.28), transparent 40%);
+}
+
+body.terminal-mode .prototype-code {
+    background: var(--card-bg);
+    border-color: var(--primary-color);
+    border-radius: 0;
+    color: var(--primary-color);
+}
+
 body.terminal-mode::after {
     content: "";
     display: block;
@@ -1318,11 +1379,161 @@ body.terminal-mode::after {
 }
 
 /* =========================================
-   9. ANIMATIONS & RESPONSIVE QUERIES
+   9. LIGHTBOX MODAL
+   ========================================= */
+.lightbox[hidden] {
+    display: none;
+}
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(4px);
+}
+
+.lightbox-dialog {
+    position: relative;
+    z-index: 1;
+    max-width: min(92vw, 1080px);
+    max-height: 90vh;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-hover);
+    padding: 1rem 3.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+}
+
+#lightbox-img {
+    max-width: 100%;
+    max-height: 74vh;
+    object-fit: contain;
+    border-radius: calc(var(--border-radius) / 2);
+    background: #090d16;
+}
+
+.lightbox-caption {
+    font-size: 0.92rem;
+    color: var(--secondary-color);
+    text-align: center;
+}
+
+.lightbox-counter {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--dim-color);
+}
+
+.lightbox-close,
+.lightbox-nav {
+    position: absolute;
+    border: 1px solid var(--border-color);
+    background: var(--surface-muted);
+    color: var(--secondary-color);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.lightbox-close {
+    top: 0.65rem;
+    right: 0.65rem;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.lightbox-nav {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lightbox-nav.prev {
+    left: 0.65rem;
+}
+
+.lightbox-nav.next {
+    right: 0.65rem;
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+body.terminal-mode .lightbox-dialog,
+body.terminal-mode #lightbox-img,
+body.terminal-mode .lightbox-close,
+body.terminal-mode .lightbox-nav {
+    border-radius: 0;
+    border-color: var(--primary-color);
+}
+
+body.terminal-mode .lightbox-close,
+body.terminal-mode .lightbox-nav {
+    background: var(--card-bg);
+    color: var(--primary-color);
+}
+
+body.terminal-mode .lightbox-close:hover,
+body.terminal-mode .lightbox-nav:hover {
+    background: var(--primary-color);
+    color: var(--bg-color);
+}
+
+/* =========================================
+   10. ANIMATIONS & RESPONSIVE QUERIES
    ========================================= */
 @keyframes pulse {
     0%, 100% { opacity: 0.45; }
     50% { opacity: 1; }
+}
+
+@keyframes radarSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 @media (max-width: 960px) {
@@ -1431,5 +1642,15 @@ body.terminal-mode::after {
     .footer-inner {
         justify-content: center;
         text-align: center;
+    }
+
+    .lightbox-dialog {
+        padding: 2.75rem 1rem 1rem;
+    }
+
+    .lightbox-nav {
+        top: auto;
+        bottom: 0.65rem;
+        transform: none;
     }
 }

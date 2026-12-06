@@ -4,14 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Personal developer portfolio for Sebastian Kahrd D. Viriña — CS student and developer focused on C# game development (Godot &amp; Unity), Linux system utilities, and clean web interfaces.">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="canonical" href="https://kahrds-portfolio.vercel.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Kahrd Viriña | Developer Portfolio">
+    <meta property="og:description" content="CS student and developer focused on C# game development (Godot &amp; Unity), Linux system utilities, and clean web interfaces.">
+    <meta property="og:url" content="https://kahrds-portfolio.vercel.app/">
+    <meta property="og:image" content="https://kahrds-portfolio.vercel.app/images/me.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Kahrd Viriña | Developer Portfolio">
+    <meta name="twitter:description" content="CS student and developer focused on C# game development (Godot &amp; Unity), Linux system utilities, and clean web interfaces.">
+    <meta name="twitter:image" content="https://kahrds-portfolio.vercel.app/images/me.png">
     <title>Kahrd Viriña | Developer Portfolio</title>
     <link rel="icon" type="image/png" href="images/Gear-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('layout') === 'terminal') {
+                    document.body.classList.add('terminal-mode');
+                }
+                if (localStorage.getItem('colorScheme') === 'dark') {
+                    document.body.classList.add('dark-mode', 'amber-mode');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <header>
         <nav aria-label="Main Navigation">
@@ -25,9 +48,9 @@
             </ul>
 
             <div class="nav-controls">
-                <button type="button" id="color-toggle" aria-label="Toggle color scheme">☀️ LIGHT</button>
-                <button type="button" id="mode-toggle" aria-label="Toggle layout mode">🖥️ TERMINAL</button>
-                <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+                <button type="button" id="color-toggle" aria-label="Toggle color scheme" aria-pressed="false">☀️ LIGHT</button>
+                <button type="button" id="mode-toggle" aria-label="Toggle layout mode" aria-pressed="false">🖥️ TERMINAL</button>
+                <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">☰</button>
             </div>
         </nav>
     </header>
@@ -111,7 +134,7 @@
                 </div>
                 <form id="shell-form" class="shell-input-row">
                     <label for="shell-input" class="shell-prompt">kahrd@portfolio:~$</label>
-                    <input type="text" id="shell-input" autocomplete="off" spellcheck="false" placeholder="help | neofetch | skills | projects | theme [light|dark|green|amber]">
+                    <input type="text" id="shell-input" autocomplete="off" spellcheck="false" placeholder="help | neofetch | open <project> | theme [light|dark|green|amber] (Tab to complete)">
                 </form>
             </div>
         </section>
@@ -222,7 +245,7 @@
                 <div class="info-terminal-card">
                     <div class="info-grid">
                         <div class="info-item"><span class="label">ID_Name:</span> Viriña, Sebastian Kahrd D.</div>
-                        <div class="info-item"><span class="label">Age:</span> 19 (Spawn Date: May 29, 2007)</div>
+                        <div class="info-item"><span class="label">Age:</span> <span id="dynamic-age" data-dob="2007-05-29">19</span> (Spawn Date: May 29, 2007)</div>
                         <div class="info-item"><span class="label">Location:</span> Liliw, Laguna, Philippines</div>
                         <div class="info-item"><span class="label">Contact:</span> +63 916 548 7294</div>
                         <div class="info-item"><span class="label">Email:</span> <a href="mailto:sebastiankahrdvirina@gmail.com" class="inline-link">sebastiankahrdvirina@gmail.com</a></div>
@@ -309,20 +332,21 @@
             <h2>My Projects</h2>
 
             <div class="project-filters" role="group" aria-label="Filter projects by category">
-                <button type="button" class="filter-btn active" data-filter="all">All (6)</button>
-                <button type="button" class="filter-btn" data-filter="game">Games &amp; 3D (3)</button>
-                <button type="button" class="filter-btn" data-filter="linux">Linux &amp; Systems (1)</button>
-                <button type="button" class="filter-btn" data-filter="web">Web (1)</button>
+                <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All (6)</button>
+                <button type="button" class="filter-btn" data-filter="game" aria-pressed="false">Games &amp; 3D (3)</button>
+                <button type="button" class="filter-btn" data-filter="linux" aria-pressed="false">Linux &amp; Systems (1)</button>
+                <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">Web (1)</button>
+                <button type="button" class="filter-btn" data-filter="upcoming" aria-pressed="false">Upcoming (1)</button>
             </div>
 
             <div class="project-grid">
                 <article class="project-card" data-category="game">
-                    <div class="img-slider" data-interval="4000">
-                        <img src="images/projects/openchamber-banner.png" alt="OpenChamber title banner" class="slide-img active">
-                        <img src="images/projects/openchamber-tower.png" alt="OpenChamber transmission tower safehouse" class="slide-img">
-                        <img src="images/projects/openchamber-cctv.jpg" alt="OpenChamber CCTV security monitor feed" class="slide-img">
-                        <img src="images/projects/openchamber-bloomed.jpg" alt="OpenChamber glowing Waling-Waling flowers" class="slide-img">
-                        <img src="images/projects/openchamber-merchant.png" alt="OpenChamber Scavenger Merchant balloon" class="slide-img">
+                    <div class="img-slider" data-interval="4000" data-project="OpenChamber">
+                        <img src="images/projects/openchamber-banner.png" alt="OpenChamber title banner" class="slide-img active" decoding="async">
+                        <img src="images/projects/openchamber-tower.png" alt="OpenChamber transmission tower safehouse" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/projects/openchamber-cctv.jpg" alt="OpenChamber CCTV security monitor feed" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/projects/openchamber-bloomed.jpg" alt="OpenChamber glowing Waling-Waling flowers" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/projects/openchamber-merchant.png" alt="OpenChamber Scavenger Merchant balloon" class="slide-img" loading="lazy" decoding="async">
                         <button type="button" class="slider-btn prev" aria-label="Previous OpenChamber screenshot">&#10094;</button>
                         <button type="button" class="slider-btn next" aria-label="Next OpenChamber screenshot">&#10095;</button>
                         <span class="slide-counter">1 / 5</span>
@@ -346,12 +370,12 @@
                 </article>
 
                 <article class="project-card" data-category="game">
-                    <div class="img-slider" data-interval="4000">
-                        <img src="images/projects/polysnake-banner.png" alt="PolySnake banner" class="slide-img active">
-                        <img src="images/projects/polysnake-sphere.png" alt="PolySnake Sphere map gameplay" class="slide-img">
-                        <img src="images/projects/polysnake-cube.png" alt="PolySnake Cube map gameplay" class="slide-img">
-                        <img src="images/projects/polysnake-night.png" alt="PolySnake Night cel-shaded lighting" class="slide-img">
-                        <img src="images/projects/polysnake-launcher.png" alt="PolySnake companion launcher" class="slide-img">
+                    <div class="img-slider" data-interval="4000" data-project="PolySnake">
+                        <img src="images/projects/polysnake-banner.png" alt="PolySnake banner" class="slide-img active" decoding="async">
+                        <img src="images/projects/polysnake-sphere.png" alt="PolySnake Sphere map gameplay" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/projects/polysnake-cube.png" alt="PolySnake Cube map gameplay" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/projects/polysnake-night.png" alt="PolySnake Night cel-shaded lighting" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/projects/polysnake-launcher.png" alt="PolySnake companion launcher" class="slide-img" loading="lazy" decoding="async">
                         <button type="button" class="slider-btn prev" aria-label="Previous PolySnake screenshot">&#10094;</button>
                         <button type="button" class="slider-btn next" aria-label="Next PolySnake screenshot">&#10095;</button>
                         <span class="slide-counter">1 / 5</span>
@@ -375,10 +399,10 @@
                 </article>
 
                 <article class="project-card" data-category="linux">
-                    <div class="img-slider" data-interval="4000">
-                        <img src="images/projects/deadzone-pipeline.svg" alt="Touchscreen Deadzone Filter evdev to uinput architecture" class="slide-img active">
-                        <img src="images/projects/deadzone-detect.svg" alt="Touchscreen Deadzone Filter terminal cluster detection" class="slide-img">
-                        <img src="images/projects/deadzone-passthrough.svg" alt="Touchscreen Deadzone Filter gesture pass-through diagram" class="slide-img">
+                    <div class="img-slider" data-interval="4000" data-project="Touchscreen Deadzone Filter">
+                        <img src="images/projects/deadzone-pipeline.svg" alt="Touchscreen Deadzone Filter evdev to uinput architecture" class="slide-img active" decoding="async">
+                        <img src="images/projects/deadzone-detect.svg" alt="Touchscreen Deadzone Filter terminal cluster detection" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/projects/deadzone-passthrough.svg" alt="Touchscreen Deadzone Filter gesture pass-through diagram" class="slide-img" loading="lazy" decoding="async">
                         <button type="button" class="slider-btn prev" aria-label="Previous Deadzone Filter diagram">&#10094;</button>
                         <button type="button" class="slider-btn next" aria-label="Next Deadzone Filter diagram">&#10095;</button>
                         <span class="slide-counter">1 / 3</span>
@@ -402,12 +426,12 @@
                 </article>
 
                 <article class="project-card" data-category="game">
-                    <div class="img-slider" data-interval="4000">
-                        <img src="images/lagim-title.png" alt="Lagim ASCII title screen" class="slide-img active">
-                        <img src="images/lagim-map.png" alt="Lagim ASCII exploration map" class="slide-img">
-                        <img src="images/lagim-battle.png" alt="Lagim turn-based ASCII battle" class="slide-img">
-                        <img src="images/1.png" alt="Lagim gameplay view 1" class="slide-img">
-                        <img src="images/2.png" alt="Lagim gameplay view 2" class="slide-img">
+                    <div class="img-slider" data-interval="4000" data-project="Lagim">
+                        <img src="images/lagim-title.png" alt="Lagim ASCII title screen" class="slide-img active" decoding="async">
+                        <img src="images/lagim-map.png" alt="Lagim ASCII exploration map" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/lagim-battle.png" alt="Lagim turn-based ASCII battle" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/1.png" alt="Lagim gameplay view 1" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/2.png" alt="Lagim gameplay view 2" class="slide-img" loading="lazy" decoding="async">
                         <button type="button" class="slider-btn prev" aria-label="Previous Lagim screenshot">&#10094;</button>
                         <button type="button" class="slider-btn next" aria-label="Next Lagim screenshot">&#10095;</button>
                         <span class="slide-counter">1 / 5</span>
@@ -430,10 +454,10 @@
                 </article>
 
                 <article class="project-card" data-category="web">
-                    <div class="img-slider" data-interval="4000">
-                        <img src="images/1w.png" alt="Portfolio Site Light Mode" class="slide-img active">
-                        <img src="images/2w.png" alt="Portfolio Site Dark Mode" class="slide-img">
-                        <img src="images/3w.png" alt="Portfolio Site Retro Terminal Mode" class="slide-img">
+                    <div class="img-slider" data-interval="4000" data-project="Portfolio Site">
+                        <img src="images/1w.png" alt="Portfolio Site Light Mode" class="slide-img active" decoding="async">
+                        <img src="images/2w.png" alt="Portfolio Site Dark Mode" class="slide-img" loading="lazy" decoding="async">
+                        <img src="images/3w.png" alt="Portfolio Site Retro Terminal Mode" class="slide-img" loading="lazy" decoding="async">
                         <button type="button" class="slider-btn prev" aria-label="Previous Portfolio screenshot">&#10094;</button>
                         <button type="button" class="slider-btn next" aria-label="Next Portfolio screenshot">&#10095;</button>
                         <span class="slide-counter">1 / 3</span>
@@ -457,13 +481,14 @@
                 </article>
 
                 <article class="project-card coming-soon-card" data-category="upcoming">
-                    <div class="coming-soon-media">
-                        <div class="tenor-gif-embed"
-                             data-postid="16607898"
-                             data-share-method="host"
-                             data-aspect-ratio="1.03226"
-                             data-width="100%">
-                            <a href="https://tenor.com/view/john-travolta-hoarding-pulp-fiction-why-there-nothing-in-here-gif-16607898">John Travolta Hoarding GIF</a>
+                    <div class="coming-soon-media" aria-hidden="true">
+                        <div class="prototype-radar">
+                            <span class="radar-ring"></span>
+                            <span class="radar-sweep"></span>
+                            <div class="prototype-code">
+                                <span>// NEXT_BUILD.INIT()</span>
+                                <span>STATUS: PROTOTYPING...</span>
+                            </div>
                         </div>
                     </div>
                     <div class="project-info">
@@ -521,7 +546,20 @@
         </div>
     </footer>
 
-    <script async src="https://tenor.com/embed.js"></script>
+    <div id="img-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+        <div class="lightbox-backdrop" data-lightbox-close></div>
+        <div class="lightbox-dialog">
+            <button type="button" class="lightbox-close" aria-label="Close image preview" data-lightbox-close>&times;</button>
+            <button type="button" class="lightbox-nav prev" aria-label="Previous image">&#10094;</button>
+            <figure class="lightbox-figure">
+                <img id="lightbox-img" src="" alt="">
+                <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+            </figure>
+            <button type="button" class="lightbox-nav next" aria-label="Next image">&#10095;</button>
+            <span id="lightbox-counter" class="lightbox-counter"></span>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>

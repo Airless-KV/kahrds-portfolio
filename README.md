@@ -26,13 +26,13 @@ Personal developer portfolio for **Sebastian Kahrd D. Viriña**, built with **HT
   - Switch between **Normal** and **Retro Terminal** (CRT scanline aesthetic) layouts.
   - Toggle color schemes across **Light / Dark** (Normal mode) and **Green / Amber** phosphor palettes (Terminal mode), persisted via `localStorage`.
 - **Interactive Hero Mini-Shell**:
-  - Expandable CLI bar supporting commands (`help`, `whoami`, `neofetch`, `skills`, `projects`, `pro`, `leisure`, `theme <light|dark|green|amber>`, `goto <section>`, `clear`) with Up/Down command history and clickable quick chips.
+  - Expandable CLI bar supporting commands (`help`, `whoami`, `neofetch`, `skills`, `projects`, `pro`, `leisure`, `theme <light|dark|green|amber>`, `goto <section>`, `open <project>`, `email`, `clear`) with `Tab` autocomplete, Up/Down command history, and clickable quick chips.
 - **Professional / Leisure Mode Switcher**:
   - Interactive `[ PROFESSIONAL_MODE ]` and `[ LEISURE_MODE ]` toggle highlighting C# game dev & Linux engineering credentials alongside Linux distro-hopping, desktop tweaking, and 3D world-building interests.
 - **Skills, Personal Info & Academic Flowchart**:
   - 13 Devicon skill badges (`C#`, `.NET`, `Godot`, `Unity`, `Python`, `Java`, `Linux`, `Bash`, `SQLite`, `HTML5`, `CSS3`, `JavaScript`, `Git`) with dark/terminal contrast adaptation, soft skills, personal info card, and LSPU-SPCC academic timeline.
-- **Filterable Project Showcase & Carousels**:
-  - Category filters (`All`, `Games & 3D`, `Linux & Systems`, `Web`) and interactive image carousels with prev/next controls featuring **OpenChamber**, **PolySnake**, **Touchscreen Deadzone Filter**, **Lagim**, **Portfolio Site**, and **Coming Soon...**.
+- **Filterable Project Showcase, Carousels & Lightbox**:
+  - Category filters (`All`, `Games & 3D`, `Linux & Systems`, `Web`, `Upcoming`), interactive image carousels with prev/next controls, and a click-to-zoom lightbox featuring **OpenChamber**, **PolySnake**, **Touchscreen Deadzone Filter**, **Lagim**, **Portfolio Site**, and **Coming Soon...**.
 - **Contact Section**:
   - One-click email copy (`sebastiankahrdvirina@gmail.com`) and validated `mailto:` contact form.
 
